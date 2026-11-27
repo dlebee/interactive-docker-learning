@@ -1,6 +1,7 @@
 import type { Lesson, NavItem } from './types.ts'
 import { SITE_NAME, AUTHOR, AUTHOR_URL, REPO_URL, GITHUB_ICON } from '../config.ts'
 import { nav } from './index.ts'
+import { bigPicture } from './bigpicture.ts'
 
 export const home: Lesson = {
   id: 'home',
@@ -15,6 +16,9 @@ export const home: Lesson = {
       them. This course starts there, with <em>why</em> containers exist and where they came from. Then it gets
       practical: running containers, wiring them together with Compose, sharing images through registries, and
       writing your own Dockerfiles.</p>
+
+      <h2 id="big-picture">The big picture</h2>
+      ${bigPicture()}
 
       <div class="list-group">
         <div class="card"><span class="icon">⏱️</span><h4>Short pages</h4><p>About five minutes each. One idea at a time.</p></div>
