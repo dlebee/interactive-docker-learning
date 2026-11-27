@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Style guide · Interactive Docker Learning</title>
+<link rel="icon" type="image/svg+xml" href="../public/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+/* ==========================================================================
+   Design tokens: the future src/style.css. See STYLE_GUIDE.md for usage rules.
+   ========================================================================== */
+:root {
+  /* Core palette */
+  --harbor-blue: #1e88ff;   /* primary: links, active nav, primary buttons */
+  --lagoon-cyan: #14b8d9;   /* gradient partner for the logo + one title word */
+  --up-green: #22c55e;      /* "Up", healthy, success */
+  --signal-amber: #f5b544;  /* "Created", "Restarting", warnings */
+  --exit-red: #ff5d6c;      /* "Exited (1)", errors, deleted */
+
+  /* Neutrals (dark) */
+  --bg: #0b1220;
+  --surface: #111b2e;
+  --surface-2: #18243b;
+  --border: #243350;
+  --text: #e8eef8;
+  --text-muted: #97a5c0;
+  --code-bg: #08101d;
+  --code-text: #d5e1f5;
+
+  --gradient: linear-gradient(135deg, var(--harbor-blue), var(--lagoon-cyan));
+
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow: 0 8px 30px rgb(0 0 0 / 0.25);
+
+  color-scheme: dark;
+}
+/* Light theme: follows the system unless the reader picks one */
+:root[data-theme="light"] {
+  --bg: #f6f8fb; --surface: #ffffff; --surface-2: #eef2f8; --border: #dce3ee;
+  --text: #13203a; --text-muted: #5a6885; --code-bg: #0d1626;
+  --shadow: 0 8px 24px rgb(19 32 58 / 0.07);
+  --up-green: #159a48; --signal-amber: #c08410; --exit-red: #e0384a; --harbor-blue: #1574e8;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f6f8fb; --surface: #ffffff; --surface-2: #eef2f8; --border: #dce3ee;
+    --text: #13203a; --text-muted: #5a6885; --code-bg: #0d1626;
+    --shadow: 0 8px 24px rgb(19 32 58 / 0.07);
+    --up-green: #159a48; --signal-amber: #c08410; --exit-red: #e0384a; --harbor-blue: #1574e8;
+    color-scheme: light;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.2; letter-spacing: -0.01em; margin: 1.6em 0 .5em; }
+h1 { font-size: clamp(2rem, 4vw, 2.75rem); margin-top: 0; }
+h2 { font-size: 1.6rem; padding-top: .4rem; }
+h3 { font-size: 1.2rem; }
+a { color: var(--harbor-blue); }
+code, pre, kbd { font-family: var(--font-mono); font-size: .88em; }
+:not(pre) > code { background: var(--surface-2); border: 1px solid var(--border); padding: .1em .4em; border-radius: 6px; }
+pre { background: var(--code-bg); color: var(--code-text); padding: 1rem 1.1rem; border-radius: var(--radius); overflow-x: auto; margin: 0; line-height: 1.55; }
+button { font: inherit; cursor: pointer; }
+
+/* ---------- Page frame (stand-in for the app shell) ---------- */
+.top {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .7rem 1.25rem; background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: .6rem; color: var(--text); text-decoration: none; }
+.brand img { width: 40px; height: 40px; }
+.brand-name { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.02rem; line-height: 1.2; }
+.brand-tag { display: block; font-size: .72rem; color: var(--text-muted); }
+.brand-tag a { color: var(--text-muted); text-decoration: none; }
+.brand-tag a:hover { color: var(--harbor-blue); }
+.theme { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 3px; background: var(--surface-2); }
+.theme button { border: 0; background: none; color: var(--text-muted); padding: .2rem .7rem; border-radius: 999px; font-size: .8rem; }
+.theme button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.lesson { max-width: 820px; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
+.toc { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.toc a { display: inline-block; font-size: .82rem; text-decoration: none; padding: .2rem .65rem; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+.toc a:hover { color: var(--harbor-blue); border-color: var(--harbor-blue); }
+
+/* ---------- Lesson pieces ---------- */
+.eyebrow { display: inline-block; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--harbor-blue); margin-bottom: .6rem; }
+.lead { font-size: 1.12rem; color: var(--text-muted); max-width: 64ch; }
+.grad-text { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.muted { color: var(--text-muted); }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.15rem; }
+.card h4 { margin: 0 0 .3rem; font-size: 1.02rem; }
+.card p { margin: 0; color: var(--text-muted); font-size: .94rem; }
+.card .icon { font-size: 1.4rem; margin-bottom: .4rem; display: block; }
+
+.callout { border-left: 4px solid var(--harbor-blue); background: var(--surface); border-radius: var(--radius-sm); padding: .85rem 1rem; margin: 1rem 0; }
+.callout-title { display: block; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--harbor-blue); margin-bottom: .2rem; }
+.callout.tip { border-color: var(--up-green); } .callout.tip .callout-title { color: var(--up-green); }
+.callout.warn { border-color: var(--signal-amber); } .callout.warn .callout-title { color: var(--signal-amber); }
+.callout.danger { border-color: var(--exit-red); } .callout.danger .callout-title { color: var(--exit-red); }
+
+.btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: .5rem 1rem; border-radius: 10px; font-weight: 500; transition: transform .12s, border-color .12s; }
+.btn:hover { border-color: var(--harbor-blue); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--gradient); border-color: transparent; color: #fff; }
+.btn.danger { color: var(--exit-red); border-color: color-mix(in srgb, var(--exit-red) 45%, var(--border)); }
+.btn.ghost { background: none; }
+.btn.small { padding: .25rem .65rem; font-size: .85rem; }
+
+.chip { display: inline-flex; align-items: center; gap: .4rem; font-family: var(--font-mono); font-size: .78rem; padding: .18rem .6rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); }
+.chip.green { color: var(--up-green); border-color: color-mix(in srgb, var(--up-green) 40%, var(--border)); }
+.chip.amber { color: var(--signal-amber); border-color: color-mix(in srgb, var(--signal-amber) 40%, var(--border)); }
+.chip.red { color: var(--exit-red); border-color: color-mix(in srgb, var(--exit-red) 40%, var(--border)); }
+.chip.blue { color: var(--harbor-blue); border-color: color-mix(in srgb, var(--harbor-blue) 40%, var(--border)); }
+.status { width: 8px; height: 8px; border-radius: 50%; background: var(--up-green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--up-green) 25%, transparent); }
+.status.amber { background: var(--signal-amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal-amber) 25%, transparent); }
+.status.red { background: var(--exit-red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--exit-red) 25%, transparent); }
+
+/* Lab panel + terminal */
+.lab { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); margin: 1.5rem 0; overflow: hidden; box-shadow: var(--shadow); }
+.lab-head { display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.lab-head .badge { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em; background: var(--gradient); color: #fff; padding: .1rem .5rem; border-radius: 6px; }
+.lab-head strong { font-family: var(--font-display); }
+.lab-body { padding: 1rem; }
+.term { background: var(--code-bg); color: var(--code-text); border-radius: var(--radius); font-family: var(--font-mono); font-size: .82rem; padding: .9rem 1rem; min-height: 180px; max-height: 320px; overflow: auto; white-space: pre; line-height: 1.6; }
+.term .ps { color: #5fb4ff; } .term .ok { color: #4ade80; } .term .err { color: #ff7a87; } .term .dim { color: #7186a8; }
+.term-input { display: flex; gap: .5rem; margin-top: .6rem; }
+.term-input input { flex: 1; min-width: 0; font: inherit; font-family: var(--font-mono); font-size: .85rem; padding: .5rem .7rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
+.term-input input:focus { outline: 2px solid var(--harbor-blue); outline-offset: 1px; }
+
+/* Code with highlighted lines */
+.code { position: relative; margin: 1rem 0; }
+.code .file { position: absolute; top: .5rem; right: .7rem; font-family: var(--font-mono); font-size: .7rem; color: #7186a8; }
+pre .hl { display: inline-block; width: calc(100% + 2.2rem); margin: 0 -1.1rem; padding: 0 1.1rem; background: rgb(30 136 255 / .16); box-shadow: inset 3px 0 0 var(--harbor-blue); }
+pre .c { color: #6f84a6; } pre .k { color: #5fb4ff; } pre .s { color: #7ee2b8; }
+
+/* Trade-off: shared kernel vs own kernel */
+.versus { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.25rem 0; }
+.stack { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+.stack h4 { margin: 0 0 .7rem; }
+.layers { display: flex; flex-direction: column; gap: 5px; font-family: var(--font-mono); font-size: .74rem; }
+.layers .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.layers span { display: block; text-align: center; padding: .35rem .2rem; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-2); }
+.layers .app { border-color: color-mix(in srgb, var(--harbor-blue) 45%, var(--border)); color: var(--harbor-blue); }
+.layers .kern { background: var(--gradient); color: #fff; border-color: transparent; }
+.layers .gk { border-color: color-mix(in srgb, var(--lagoon-cyan) 55%, var(--border)); color: var(--lagoon-cyan); }
+.proscons { list-style: none; padding: 0; margin: .8rem 0 0; font-size: .9rem; }
+.proscons li { padding-left: 1.4rem; position: relative; margin: .25rem 0; }
+.proscons li::before { position: absolute; left: 0; font-weight: 700; }
+.proscons .pro::before { content: "+"; color: var(--up-green); }
+.proscons .con::before { content: "–"; color: var(--signal-amber); }
+
+/* Timeline */
+.timeline { list-style: none; padding: 0; margin: 1.25rem 0; border-left: 2px solid var(--border); }
+.timeline li { position: relative; padding: 0 0 1rem 1.3rem; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: .45rem; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--text-muted); }
+.timeline li.docker::before { background: var(--gradient); border-color: transparent; box-shadow: 0 0 0 4px color-mix(in srgb, var(--harbor-blue) 25%, transparent); }
+.timeline b { font-family: var(--font-mono); font-size: .8rem; color: var(--harbor-blue); margin-right: .5rem; }
+
+/* Data table */
+table { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 1rem 0; }
+th, td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--border); }
+th { font-family: var(--font-display); font-weight: 600; color: var(--text-muted); font-size: .85rem; }
+td code { white-space: nowrap; }
+
+/* Next-course CTA + pager */
+.cta { display: flex; gap: 1rem; align-items: center; padding: 1.1rem 1.2rem; border-radius: var(--radius-lg); border: 1px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--gradient) border-box; text-decoration: none; color: var(--text); }
+.cta img { width: 48px; height: 48px; }
+.cta strong { font-family: var(--font-display); display: block; font-size: 1.05rem; }
+.cta span { color: var(--text-muted); font-size: .9rem; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--border); }
+.pager a { flex: 1; text-decoration: none; padding: .7rem .9rem; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); }
+.pager a:hover { border-color: var(--harbor-blue); }
+.pager small { display: block; color: var(--text-muted); font-size: .75rem; }
+.pager .next { text-align: right; }
+
+/* Swatches + logo tiles (style page only) */
+.swatch { padding: 0; overflow: hidden; }
+.swatch .fill { height: 64px; }
+.swatch .meta { padding: .7rem .9rem; }
+.hex { font-family: var(--font-mono); font-size: .76rem; color: var(--text-muted); }
+.logo-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 1rem 0; }
+.logo-tile { border-radius: var(--radius); border: 1px solid var(--border); padding: 1.2rem; display: grid; place-items: center; gap: .5rem; text-align: center; font-size: .8rem; }
+.logo-tile.on-dark { background: #0b1220; color: #97a5c0; }
+.logo-tile.on-light { background: #ffffff; color: #5a6885; }
+.sizes { display: flex; align-items: end; gap: 1rem; }
+
+@media (max-width: 640px) {
+  .versus { grid-template-columns: 1fr; }
+  .brand-tag { display: none; }
+  .lesson { padding-top: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <a href="#"><img src="../public/logo.svg" alt="" /></a>
+    <span>
+      <a class="brand-name" href="#" style="color:inherit;text-decoration:none">Interactive Docker Learning</a>
+      <span class="brand-tag">by <a href="https://david.lebee.info" target="_blank" rel="noopener">David Lebee</a> · <a href="https://github.com/dlebee/interactive-docker-learning" target="_blank" rel="noopener">GitHub</a></span>
+    </span>
+  </div>
+  <div class="theme" role="group" aria-label="Theme">
+    <button data-t="system" aria-pressed="true">Auto</button>
+    <button data-t="light" aria-pressed="false">Light</button>
+    <button data-t="dark" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main class="lesson">
+  <span class="eyebrow">For contributors</span>
+  <h1>Style <span class="grad-text">guide</span></h1>
+  <p class="lead">How lessons look and read, so every page feels like the Kubernetes course's sibling. Pages stay
+  short and light: one idea, one lab, then move on.</p>
+  <ul class="toc">
+    <li><a href="#icon">Icon</a></li><li><a href="#color">Color</a></li><li><a href="#type">Type</a></li>
+    <li><a href="#writing">Writing</a></li><li><a href="#components">Components</a></li><li><a href="#lab">Lab</a></li>
+    <li><a href="#code">Code</a></li><li><a href="#patterns">Lesson patterns</a></li>
+  </ul>
+
+  <!-- ===================================================== -->
+  <h2 id="icon">Site icon</h2>
+  <p>Meet <strong>Wally</strong>: a friendly whale in the harbor gradient, carrying a stack of containers. It's a
+  sibling to "Kube" from the Kubernetes course. On the logo Wally wears a graduation cap with a green tassel,
+  because the container passed.</p>
+  <div class="logo-tiles">
+    <div class="logo-tile on-dark"><img src="../public/logo.svg" width="96" height="96" alt="Wally with a graduation cap" /><span>logo.svg · dark</span></div>
+    <div class="logo-tile on-light"><img src="../public/logo.svg" width="96" height="96" alt="" /><span>logo.svg · light</span></div>
+    <div class="logo-tile on-dark"><img src="../public/favicon.svg" width="72" height="72" alt="Wally without the cap" /><span>favicon.svg</span></div>
+    <div class="logo-tile on-light">
+      <div class="sizes"><img src="../public/favicon.svg" width="16" height="16" alt="" /><img src="../public/favicon.svg" width="24" height="24" alt="" /><img src="../public/favicon.svg" width="32" height="32" alt="" /><img src="../public/logo.svg" width="40" height="40" alt="" /></div>
+      <span>16 · 24 · 32 · 40px</span>
+    </div>
+  </div>
+  <div class="callout warn"><span class="callout-title">Trademark</span>Don't use Docker's official whale logo or
+  wordmark. They belong to Docker, Inc. Wally is an original drawing. When we mention Docker, the name in plain text
+  is enough.</div>
+
+  <!-- ===================================================== -->
+  <h2 id="color">Color</h2>
+  <div class="cards">
+    <div class="card swatch"><div class="fill" style="background:#1E88FF"></div><div class="meta"><h4>Harbor blue</h4><div class="hex">#1E88FF · --harbor-blue</div><p>Primary: links, active nav, primary buttons.</p></div></div>
+    <div class="card swatch"><div class="fill" style="background:#14B8D9"></div><div class="meta"><h4>Lagoon cyan</h4><div class="hex">#14B8D9 · --lagoon-cyan</div><p>Gradient partner. The icon, one title word.</p></div></div>
+    <div class="card swatch"><div class="fill" style="background:#22C55E"></div><div class="meta"><h4>Up green</h4><div class="hex">#22C55E · --up-green</div><p><code>Up</code>, healthy, success.</p></div></div>
+    <div class="card swatch"><div class="fill" style="background:#F5B544"></div><div class="meta"><h4>Signal amber</h4><div class="hex">#F5B544 · --signal-amber</div><p><code>Created</code>, <code>Restarting</code>, warnings.</p></div></div>
+    <div class="card swatch"><div class="fill" style="background:#FF5D6C"></div><div class="meta"><h4>Exit red</h4><div class="hex">#FF5D6C · --exit-red</div><p><code>Exited (1)</code>, errors, deleted.</p></div></div>
+    <div class="card swatch"><div class="fill" style="background:#0B1220"></div><div class="meta"><h4>Deep water</h4><div class="hex">#0B1220 · --bg</div><p>Dark background, code blocks, terminal.</p></div></div>
+  </div>
+  <p>Green, amber and red mirror the <code>STATUS</code> column of <code>docker ps</code>, so they always mean a
+  state. Never use them for decoration. The blue→cyan gradient is for the icon, primary buttons and <span class="grad-text"><strong>one word</strong></span> per page title.</p>
+
+  <!-- ===================================================== -->
+  <h2 id="type">Typography</h2>
+  <div class="cards">
+    <div class="card"><div style="font-family:var(--font-display);font-size:2rem;font-weight:700">Aa</div><h4>Space Grotesk</h4><p>Headings and card titles. 500–700.</p></div>
+    <div class="card"><div style="font-family:var(--font-body);font-size:2rem">Aa</div><h4>Inter</h4><p>Body and UI. 16px, 1.65 line height.</p></div>
+    <div class="card"><div style="font-family:var(--font-mono);font-size:2rem">Aa</div><h4>JetBrains Mono</h4><p>Commands, Dockerfiles, YAML, labels.</p></div>
+  </div>
+
+  <!-- ===================================================== -->
+  <h2 id="writing">Writing</h2>
+  <ul>
+    <li><strong>Keep it light.</strong> About 5 minutes per page. If it runs longer, split it.</li>
+    <li>Short sentences, second person ("you").</li>
+    <li>One new term at a time, in <strong>bold</strong> the first time it appears.</li>
+    <li>Show, then tell: a lab first, then a callout explaining what just happened.</li>
+    <li>Simulated <code>docker</code> output matches the real CLI: 12-character IDs, real column names, real status strings.</li>
+    <li>Dockerfiles and <code>compose.yaml</code> files are always complete. Highlight the lesson's lines instead of cutting the rest.</li>
+    <li>Say plainly when something falls outside the scope for now.</li>
+    <li>Links to other sites open in a new tab (<code>target="_blank" rel="noopener"</code>). Links within the course don't.</li>
+  </ul>
+
+  <!-- ===================================================== -->
+  <h2 id="components">Components</h2>
+  <h3>Buttons</h3>
+  <div class="row">
+    <button class="btn primary">docker run</button><button class="btn">Default</button>
+    <button class="btn danger">docker rm -f</button><button class="btn ghost">Ghost</button><button class="btn small">Small</button>
+  </div>
+  <h3>Status chips</h3>
+  <div class="row">
+    <span class="chip green"><span class="status"></span>Up 3 minutes</span>
+    <span class="chip amber"><span class="status amber"></span>Restarting (1)</span>
+    <span class="chip red"><span class="status red"></span>Exited (137)</span>
+    <span class="chip blue">8080→80/tcp</span>
+    <span class="chip">pgdata:/var/lib/postgresql/data</span>
+  </div>
+  <h3>Callouts</h3>
+  <div class="callout"><span class="callout-title">Key idea</span>A container is a process with fences around it, not a tiny computer.</div>
+  <div class="callout tip"><span class="callout-title">What just happened</span>Docker didn't find <code>nginx</code> locally, so it pulled it from Docker Hub, then created and started a container.</div>
+  <div class="callout warn"><span class="callout-title">Heads-up</span><code>latest</code> is just a tag name. It doesn't mean "newest", and it can change under you.</div>
+  <div class="callout danger"><span class="callout-title">Data loss</span>Without a volume, <code>docker rm</code> deletes everything the container wrote.</div>
+
+  <!-- ===================================================== -->
+  <h2 id="lab">Lab panel</h2>
+  <p class="muted">Every page has one. This terminal is live: try <code>docker ps</code>, <code>docker run -d -p 8080:80 nginx</code> or <code>hostname</code>.</p>
+  <div class="lab">
+    <div class="lab-head"><span class="badge">LAB</span><strong>Your first container</strong></div>
+    <div class="lab-body">
+      <div class="term" id="term" aria-live="polite"></div>
+      <form class="term-input" id="termForm">
+        <input id="termIn" autocomplete="off" spellcheck="false" placeholder="docker run hello-world" aria-label="Command" />
+        <button class="btn primary">Run</button>
+      </form>
+      <div class="row" style="margin-top:.6rem">
+        <button class="btn small" data-cmd="docker run -d -p 8080:80 --name web nginx">run nginx</button>
+        <button class="btn small" data-cmd="docker ps">docker ps</button>
+        <button class="btn small" data-cmd="docker exec web hostname">exec hostname</button>
+        <button class="btn small danger" data-cmd="docker rm -f web">rm -f web</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <h2 id="code">Code blocks</h2>
+  <p>Complete files, with the lines being taught highlighted. Here, the multi-stage part:</p>
+  <div class="code"><span class="file">Dockerfile</span><pre><span class="c"># syntax=docker/dockerfile:1</span>
+<span class="hl"><span class="k">FROM</span> golang:1.23 <span class="k">AS</span> build</span>
+<span class="k">WORKDIR</span> /src
+<span class="k">COPY</span> go.mod go.sum ./
+<span class="k">RUN</span> go mod download
+<span class="k">COPY</span> . .
+<span class="k">RUN</span> CGO_ENABLED=0 go build -o /out/app .
+
+<span class="hl"><span class="k">FROM</span> gcr.io/distroless/static-debian12</span>
+<span class="hl"><span class="k">COPY</span> --from=build /out/app /app</span>
+<span class="k">USER</span> nonroot:nonroot
+<span class="k">EXPOSE</span> 8080
+<span class="k">ENTRYPOINT</span> [<span class="s">"/app"</span>]</pre></div>
+
+  <div class="code"><span class="file">compose.yaml</span><pre><span class="k">services:</span>
+  <span class="k">web:</span>
+    <span class="k">build:</span> .
+    <span class="k">ports:</span>
+      - <span class="s">"8080:8080"</span>
+<span class="hl">    <span class="k">depends_on:</span></span>
+<span class="hl">      <span class="k">db:</span></span>
+<span class="hl">        <span class="k">condition:</span> service_healthy</span>
+  <span class="k">db:</span>
+    <span class="k">image:</span> postgres:17
+    <span class="k">environment:</span>
+      <span class="k">POSTGRES_PASSWORD:</span> example
+    <span class="k">volumes:</span>
+      - pgdata:/var/lib/postgresql/data
+    <span class="k">healthcheck:</span>
+      <span class="k">test:</span> [<span class="s">"CMD"</span>, <span class="s">"pg_isready"</span>, <span class="s">"-U"</span>, <span class="s">"postgres"</span>]
+      <span class="k">interval:</span> 5s
+<span class="k">volumes:</span>
+  <span class="k">pgdata:</span></pre></div>
+
+  <!-- ===================================================== -->
+  <h2 id="patterns">Lesson patterns</h2>
+
+  <h3>Trade-off: one shared kernel vs a kernel each</h3>
+  <div class="versus">
+    <div class="stack">
+      <h4>Containers</h4>
+      <div class="layers">
+        <div class="apps"><span class="app">app A</span><span class="app">app B</span><span class="app">app C</span></div>
+        <span>container runtime</span>
+        <span class="kern">one host kernel</span>
+        <span>hardware</span>
+      </div>
+      <ul class="proscons">
+        <li class="pro">Starts in milliseconds</li>
+        <li class="pro">Megabyte images, hundreds per host</li>
+        <li class="con">A kernel bug can reach every container</li>
+        <li class="con">Must match the host OS's kernel</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <h4>Virtual machines</h4>
+      <div class="layers">
+        <div class="apps"><span class="app">app A</span><span class="app">app B</span><span class="app">app C</span></div>
+        <div class="apps"><span class="gk">kernel</span><span class="gk">kernel</span><span class="gk">kernel</span></div>
+        <span>hypervisor</span>
+        <span>hardware</span>
+      </div>
+      <ul class="proscons">
+        <li class="pro">Strong isolation boundary</li>
+        <li class="pro">Any OS, any kernel version</li>
+        <li class="con">Seconds to minutes to boot</li>
+        <li class="con">GBs of RAM and disk per guest</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Timeline</h3>
+  <ul class="timeline">
+    <li><b>1979</b><code>chroot</code> gives a process its own view of <code>/</code>.</li>
+    <li><b>2000</b>FreeBSD Jails.</li>
+    <li><b>2008</b>cgroups land in Linux. LXC combines them with namespaces.</li>
+    <li class="docker"><b>2013</b>Docker turns all of it into <code>docker run</code>.</li>
+  </ul>
+
+  <h3>Mapping table</h3>
+  <table>
+    <thead><tr><th>Docker / Compose</th><th>Kubernetes</th></tr></thead>
+    <tbody>
+      <tr><td><code>services:</code> + replicas</td><td>Deployment</td></tr>
+      <tr><td><code>ports:</code></td><td>Service</td></tr>
+      <tr><td>named volume</td><td>PersistentVolumeClaim</td></tr>
+      <tr><td><code>docker login</code></td><td>imagePullSecret</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Next-course card</h3>
+  <a class="cta" href="https://dlebee.github.io/interactive-kubernetes-learning/" target="_blank" rel="noopener">
+    <img src="https://dlebee.github.io/interactive-kubernetes-learning/logo.svg" alt="" />
+    <div><strong>Continue with Interactive Kubernetes Learning →</strong><span>You know containers. Now run them on many machines.</span></div>
+  </a>
+
+  <nav class="pager">
+    <a href="#"><small>← Previous</small>Volumes and bind mounts</a>
+    <a class="next" href="#"><small>Next →</small>Getting inside a container</a>
+  </nav>
+</main>
+
+<script>
+// Theme picker (per-viewer convenience only)
+const root = document.documentElement
+const btns = document.querySelectorAll('.theme button')
+function setTheme(t) {
+  if (t === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t)
+  btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)))
+  try { localStorage.setItem('idl-theme', t) } catch {}
+}
+btns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)))
+try { setTheme(localStorage.getItem('idl-theme') || 'system') } catch { setTheme('system') }
+
+// Tiny fake Docker engine for the lab demo
+const term = document.getElementById('term')
+const input = document.getElementById('termIn')
+const containers = []
+const hex = () => Array.from({ length: 64 }, () => '0123456789abcdef'[Math.random() * 16 | 0]).join('')
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+function print(html) { term.innerHTML += html + '\n'; term.scrollTop = term.scrollHeight }
+function pad(s, n) { return (s + ' '.repeat(n)).slice(0, Math.max(n, s.length + 1)) }
+
+function run(line) {
+  print(`<span class="ps">$</span> ${esc(line)}`)
+  const a = line.trim().split(/\s+/)
+  if (a[0] === 'clear') { term.innerHTML = ''; return }
+  if (a[0] === 'hostname') { print('my-laptop'); print('<span class="dim"># that\'s your machine. Try: docker exec web hostname</span>'); return }
+  if (a[0] !== 'docker') { print(`<span class="err">zsh: command not found: ${esc(a[0] || '')}</span>`); return }
+  const sub = a[1]
+  if (sub === 'ps') {
+    const all = a.includes('-a')
+    print(pad('CONTAINER ID', 15) + pad('IMAGE', 13) + pad('STATUS', 17) + pad('PORTS', 24) + 'NAMES')
+    containers.filter(c => all || c.up).forEach(c =>
+      print(pad(c.id.slice(0, 12), 15) + pad(c.image, 13) + `<span class="${c.up ? 'ok' : 'err'}">${pad(c.up ? 'Up 5 seconds' : 'Exited (0)', 17)}</span>` + pad(c.ports, 24) + c.name))
+    return
+  }
+  if (sub === 'run') {
+    let i = 2, detach = false, ports = '', name = ''
+    for (; i < a.length && a[i].startsWith('-'); i++) {
+      if (a[i] === '-d') detach = true
+      else if (a[i] === '-p') { const [h, c] = a[++i].split(':'); ports = `0.0.0.0:${h}->${c}/tcp` }
+      else if (a[i] === '--name') name = a[++i]
+    }
+    const image = a[i]
+    if (!image) { print('<span class="err">"docker run" requires at least 1 argument.</span>'); return }
+    if (name && containers.some(c => c.name === name)) { print(`<span class="err">docker: Error response from daemon: Conflict. The container name "/${esc(name)}" is already in use.</span>`); return }
+    const c = { id: hex(), image, ports, name: name || 'eager_wally', up: detach }
+    print(`<span class="dim">Unable to find image '${esc(image)}:latest' locally\nlatest: Pulling from library/${esc(image)}\nStatus: Downloaded newer image for ${esc(image)}:latest</span>`)
+    if (image === 'hello-world') { print('\nHello from Docker!\nThis message shows that your installation appears to be working correctly.'); c.up = false }
+    else if (detach) print(c.id)
+    containers.push(c)
+    return
+  }
+  if (sub === 'exec') {
+    const c = containers.find(c => c.name === a[2] || c.id.startsWith(a[2] || '?'))
+    if (!c) { print(`<span class="err">Error response from daemon: No such container: ${esc(a[2] || '')}</span>`); return }
+    if (!c.up) { print(`<span class="err">Error response from daemon: container ${c.id} is not running</span>`); return }
+    if (a[3] === 'hostname') { print(c.id.slice(0, 12)); print('<span class="dim"># a container\'s hostname defaults to its short ID</span>'); return }
+    print('<span class="dim">(only `hostname` is simulated here)</span>'); return
+  }
+  if (sub === 'rm') {
+    const name = a[a.length - 1], idx = containers.findIndex(c => c.name === name || c.id.startsWith(name))
+    if (idx < 0) { print(`<span class="err">Error response from daemon: No such container: ${esc(name)}</span>`); return }
+    if (containers[idx].up && !a.includes('-f')) { print(`<span class="err">Error response from daemon: cannot remove container "/${esc(name)}": container is running: stop the container before removing or force remove</span>`); return }
+    containers.splice(idx, 1); print(esc(name)); return
+  }
+  print(`<span class="dim">docker ${esc(sub || '')}: not simulated on the style page</span>`)
+}
+print('<span class="dim"># A simulated Docker engine. Nothing runs on your machine.</span>')
+document.getElementById('termForm').addEventListener('submit', e => { e.preventDefault(); if (input.value.trim()) run(input.value); input.value = '' })
+document.querySelectorAll('[data-cmd]').forEach(b => b.addEventListener('click', () => run(b.dataset.cmd)))
+</script>
+</body>
+</html>
